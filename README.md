@@ -1,5 +1,7 @@
 # CruzX ProofForge
 
+![Apollox3 ProofForge project logo](docs/assets/apollox3-logo.svg)
+
 [![CI](https://github.com/dhe-cruzer69/Apollox3/actions/workflows/ci.yml/badge.svg)](https://github.com/dhe-cruzer69/Apollox3/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -15,6 +17,7 @@ CruzX ProofForge is an early Python prototype for producing HMAC-signed proof ma
 - Exposes a small FastAPI health and proof endpoint.
 - Runs format, unit, HTTP, security, dependency, and coverage checks in CI.
 - Builds source and wheel distributions for downloaded GitHub Actions artifacts.
+- Builds and smoke-tests a non-root container; version tags publish the image to GHCR.
 
 The proof engine is useful for local integrity experiments and tamper-detection tests. It is not a substitute for a build attestation, Sigstore signature, or independent test system.
 
@@ -81,6 +84,28 @@ Using `uv` is the repository's primary workflow:
 ```bash
 uv sync --frozen --all-extras
 ```
+
+## Run the container
+
+Build and run locally:
+
+```bash
+docker build -t apollox3:local .
+docker run --rm --publish 127.0.0.1:8000:8000 apollox3:local
+```
+
+Check `http://127.0.0.1:8000/health`. The proof endpoint returns `503` until a signing key is supplied at runtime. Never bake the key into the image:
+
+```bash
+docker run --rm \
+  --publish 127.0.0.1:8000:8000 \
+  --env CRUZX_SIGNING_KEY \
+  apollox3:local
+```
+
+Set `CRUZX_SIGNING_KEY` in the shell or inject it from your deployment platform's secret manager. The GitHub Actions workflow builds and smoke-tests containers on pull requests; pushing a `v*` tag publishes `ghcr.io/dhe-cruzer69/apollox3` with the version and commit-SHA tags. The first GHCR package may need its visibility changed manually in GitHub's package settings.
+
+Publishing a container image is not a live service deployment. No hosting provider is configured in this repository yet.
 
 ## Configure signing
 

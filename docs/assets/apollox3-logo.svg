@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" role="img" aria-labelledby="title description">
+  <title id="title">Apollox3 ProofForge</title>
+  <desc id="description">A geometric shield and linked proof marks representing evidence integrity.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081426"/>
+      <stop offset="1" stop-color="#102c48"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#65e5d0"/>
+      <stop offset="1" stop-color="#67a9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="260" rx="28" fill="url(#background)"/>
+  <path d="M92 37 153 59v51c0 46-25 79-61 101-36-22-61-55-61-101V59z" fill="#0b1c31" stroke="url(#accent)" stroke-width="5"/>
+  <path d="m60 112 22 22 43-49" fill="none" stroke="#78ead8" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+  <circle cx="153" cy="169" r="13" fill="#67a9ff"/>
+  <path d="M137 169h-19" stroke="#67a9ff" stroke-width="5" stroke-linecap="round"/>
+  <text x="202" y="115" fill="#f3f7ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="52" font-weight="700" letter-spacing="3">APOLLOX3</text>
+  <text x="205" y="162" fill="#82e6d7" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="6">PROOFFORGE</text>
+  <text x="205" y="202" fill="#aabbd0" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" letter-spacing="1">Evidence boundaries. Verifiable integrity.</text>
+</svg>
