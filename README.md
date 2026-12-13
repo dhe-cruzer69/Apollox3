@@ -1,93 +1,53 @@
 # cruzx-proofforge
 
-![CI](https://github.com/dhe-cruzer69/cruzx-proofforge/actions/workflows/ci.yml/badge.svg)
-![Coverage](https://img.shields.io/badge/coverage-90%25%2B-brightgreen)
-![OpenSSF](https://img.shields.io/badge/OpenSSF-Scorecard-blue)
-![SLSA](https://img.shields.io/badge/SLSA-provenance-green)
+![CI](https://github.com/dhe-cruzer69/Apollox3/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
 
-**Don’t merge AI code until it proves itself.**
+**Proof artifacts for AI-assisted code changes — with explicit evidence boundaries.**
 
-Verifiable AI-generated code changes → signed `proof.json` artifacts, language-agnostic verification adapters, GitHub-native PR check runs, and policy-as-code merge gates.
+This repository is `dhe-cruzer69/Apollox3`. The implemented Python package and HTTP service retain the name `cruzx-proofforge`.
 
-Blacksteel Protocol v2.0 · 100/100 · 5★ Flagship
+## Implemented
 
-## 30-Second Proof
+- Two application modules: `app/main.py` and `app/proof.py`.
+- Unit and HTTP tests for the proof engine and API surface.
+- A default policy document at `policies/default.yaml`.
+- SHA-256 payload digests and HMAC-SHA256 proof signatures.
+- A CI workflow with pinned actions, linting, type checking, tests, secret scanning, dependency auditing and Bandit.
 
-```bash
-git clone https://github.com/dhe-cruzer69/cruzx-proofforge
-cd cruzx-proofforge
-cp .env.example .env
-make bootstrap
-make verify
-```
-
-```
-✅ BLACKSTEEL GATE PASSED — cosign-verified, SBOM-attached, ≥90% coverage
-```
-
-## What It Does
-
-AI coding tools often claim “success” without reproducible proof. cruzx-proofforge turns every AI-generated change into a signed, testable, auditable proof artifact that can be independently verified.
-
-### Core Differentiator
-- Language-agnostic verification adapters (Python, JavaScript, …)
-- Signed `proof.json` output (cosign keyless)
-- GitHub-native PR comments + check runs
-- Policy-as-code merge gates (`required_checks`, coverage drop limits, regression fail)
-
-## Quickstart
+## Quick start
 
 ```bash
-make bootstrap          # uv sync --frozen + pre-commit
-make dev                # local API (if needed)
-make test               # parallel pytest + coverage floor
-make security           # fail-closed ruff / mypy / bandit / pip-audit / trivy / gitleaks
-make verify             # full Blacksteel gate
+git clone https://github.com/dhe-cruzer69/Apollox3.git
+cd Apollox3
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
 ```
 
-### Demo PR Flow
+Generate a key with at least 32 bytes and keep it outside source control:
+
 ```bash
-export CRUZX_SIGNING_KEY="local-dev-key"
-make demo-pr            # produces proof.json + GitHub check run
+export CRUZX_SIGNING_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+python -m pytest -q
 ```
 
-## Example Policy
+## Verification boundary
 
-```yaml
-policy:
-  required_checks:
-    - unit
-    - integration
-  fail_on_regression: true
-  max_allowed_coverage_drop: 2
-adapters:
-  - python
-  - javascript
-```
+This repository is an early prototype and is **not production-ready**.
 
-## Acceptance Gate
+- A valid HMAC proves manifest integrity relative to the configured key. It does not independently prove that tests ran or passed.
+- `scripts/acceptance.py` uses simulated input and an ephemeral key. It is a format check, not durable or independent verification.
+- `make verify` does not add independent test execution, cosign signing, SBOM attestation, or third-party provenance.
+- The `attest` job uploads a placeholder artifact. It does not produce verified SLSA provenance or cosign signatures.
+- The CI coverage threshold is 80%; the local Makefile test target uses 90%.
+- CI test success establishes only that the workflow's checks passed in that run.
 
-`make verify` succeeds only when a sample AI patch:
-1. Runs required tests
-2. Produces `proof.json`
-3. Signs the artifact
-4. Posts a GitHub check run (or local equivalent)
+Read the workflow and source before treating any generated artifact or status as evidence.
 
-## Blacksteel Hardening
+## Security
 
-This repository follows the universal CruzX Blacksteel stack:
-- Fail-closed CI (no `|| true`)
-- SHA-pinned actions + `persist-credentials: false`
-- Coverage floor ≥ 90%
-- SBOM (CycloneDX) + keyless cosign + SLSA-style attestation
-- Performance budgets + OpenSSF Scorecard ready
-
-See `SECURITY.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `RELEASE.md`.
-
-## Portfolio Position
-
-First Wave flagship. Creates the reusable verification infrastructure used by the other nine CruzX Blacksteel repositories.
+Report vulnerabilities privately through GitHub Security Advisories. Do not commit the signing key or reuse a development key for real artifacts.
 
 ## License
 

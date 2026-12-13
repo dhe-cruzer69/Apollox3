@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Blacksteel acceptance gate for cruzx-proofforge.
-
-Succeeds when a sample AI patch:
-1. Runs required tests (simulated)
-2. Produces proof.json
-3. Signs the artifact
-4. Can be verified
-"""
+"""Local consistency check for the HMAC proof format."""
 
 from __future__ import annotations
 
 import json
+import secrets
 import sys
 from pathlib import Path
 
@@ -21,9 +15,7 @@ from app.proof import ProofEngine
 
 
 def main() -> int:
-    engine = ProofEngine(signing_key="acceptance-key")
-
-    # Simulate an AI-generated change
+    engine = ProofEngine(signing_key=secrets.token_hex(32))
     sample_payload = {
         "change_id": "demo-ai-patch-001",
         "files": ["src/example.py"],
@@ -38,10 +30,10 @@ def main() -> int:
 
     proof = engine.generate(sample_payload)
 
-    # Write proof artifact
+    # The artifact demonstrates the format only; its key is intentionally ephemeral.
     out = Path("proof.json")
-    out.write_text(json.dumps(proof, indent=2))
-    print(f"Wrote {out}")
+    out.write_text(json.dumps(proof, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote demo artifact {out}; no independent verification key is retained")
 
     # Verify
     if not engine.verify(proof, sample_payload):
@@ -59,7 +51,7 @@ def main() -> int:
         print("FAIL: status is not verified")
         return 1
 
-    print("✅ Acceptance gate passed — proof generated, signed, and verified")
+    print("Local format check passed — proof generated, signed, and verified in-process")
     return 0
 
 
