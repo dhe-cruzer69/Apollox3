@@ -2,9 +2,20 @@
 
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, engine
+import app.main as main_module
+from app.main import app
+from app.proof import ProofEngine
+
+TEST_KEY = "cruzx-test-signing-key-with-at-least-32-bytes"
+
+
+@pytest.fixture(autouse=True)
+def configure_signing_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CRUZX_SIGNING_KEY", TEST_KEY)
+    main_module.engine = ProofEngine(signing_key=TEST_KEY)
 
 
 def _client() -> TestClient:
@@ -35,7 +46,8 @@ def test_create_proof_returns_signed_artifact() -> None:
     assert body["version"]
 
     # The artifact must actually verify against the payload that produced it.
-    assert engine.verify(body, payload) is True
+    assert main_module.engine is not None
+    assert main_module.engine.verify(body, payload) is True
 
 
 def test_signed_artifact_does_not_verify_for_tampered_payload() -> None:
@@ -48,7 +60,8 @@ def test_signed_artifact_does_not_verify_for_tampered_payload() -> None:
     body = _client().post("/proof", json=payload).json()
 
     tampered = {**payload, "tests_passed": False}
-    assert engine.verify(body, tampered) is False
+    assert main_module.engine is not None
+    assert main_module.engine.verify(body, tampered) is False
 
 
 def test_create_proof_rejects_non_object_body() -> None:

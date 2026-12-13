@@ -14,9 +14,9 @@ security:
 	uv run ruff check . --no-fix
 	uv run mypy app/ --strict
 	uv run bandit -r app -lll
-	uv run pip-audit --strict --desc || true
-	uv run trivy fs . --severity HIGH,CRITICAL --exit-code 1 --no-progress || true
-	uv run gitleaks detect --no-git -v || true
+	uv run pip-audit --strict --desc
+	uv run trivy fs . --severity HIGH,CRITICAL --exit-code 1 --no-progress
+	uv run gitleaks detect --no-git -v
 
 bench:
 	uv run python scripts/bench.py --budget budgets/perf.yaml || true
