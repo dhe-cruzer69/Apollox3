@@ -45,6 +45,11 @@ This repository is an early prototype and is **not production-ready**.
 
 Read the workflow and source before treating any generated artifact or status as evidence.
 
+## Product planning
+
+- [CruzX portfolio strategy and multi-repository roadmap](docs/portfolio/strategy-and-roadmap.md)
+- [Apollox3 / ProofForge project plan](docs/portfolio/apollox3-project-plan.md)
+
 ## Security
 
 Report vulnerabilities privately through GitHub Security Advisories. Do not commit the signing key or reuse a development key for real artifacts.
