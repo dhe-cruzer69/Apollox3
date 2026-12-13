@@ -1,4 +1,4 @@
-.PHONY: bootstrap dev test security bench package verify attest clean demo-pr
+.PHONY: bootstrap dev test security package verify clean
 
 bootstrap:
 	uv sync --frozen
@@ -18,23 +18,12 @@ security:
 	uv run trivy fs . --severity HIGH,CRITICAL --exit-code 1 --no-progress
 	uv run gitleaks detect --no-git -v
 
-bench:
-	uv run python scripts/bench.py --budget budgets/perf.yaml || true
-
 package:
-	uv run python scripts/build.py
-
-attest:
-	uv run cyclonedx-py requirements -o sbom.json --no-validate || true
-	@echo "(cosign keyless sign would run here in CI)"
+	uv build --sdist --wheel
 
 verify: test security
 	uv run python scripts/acceptance.py
-	@echo "✅ BLACKSTEEL GATE PASSED — repo is 5★ eligible"
-
-demo-pr:
-	uv run python scripts/demo_pr.py
 
 clean:
-	rm -rf .uv-cache dist sbom.json .coverage htmlcov .pytest_cache
+	rm -rf .uv-cache dist sbom.json .coverage htmlcov .pytest_cache proof.json
 	@echo "cleaned"

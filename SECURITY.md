@@ -15,15 +15,29 @@ Please report security issues privately.
 
 **Response SLA**: acknowledgment within 48 hours. We aim to provide a fix or mitigation timeline within 7 days for confirmed high/critical issues.
 
-## Blacksteel Commitments
+## Implemented Controls
 
-This repository follows the CruzX Blacksteel Protocol:
+- CI rejects Ruff, mypy, pytest coverage, secret, dependency, Bandit, and acceptance failures.
+- Third-party GitHub Actions in the current CI workflow are pinned to immutable commit SHAs.
+- Checkout sets `persist-credentials: false`.
+- The proof engine requires a signing key of at least 32 UTF-8 bytes and fails verification on tampered manifests.
+- Secrets must be supplied through local environment variables or GitHub Actions secrets, never source files.
 
-- Fail-closed CI (no advisory-only security gates)
-- SHA-pinned GitHub Actions
-- `persist-credentials: false` on checkout
-- Keyless cosign signing of artifacts where applicable
-- SBOM generation (CycloneDX)
-- No secrets in source or CI logs
+## Planned, Not Implemented
 
-If you discover a way to bypass the acceptance gate or produce a false-green proof, please report it — that is a critical finding.
+- Keyless cosign signing.
+- CycloneDX SBOM generation.
+- GitHub artifact attestation verification for an end-to-end release gate.
+- Independent proof-of-test evidence or a durable provenance service.
+
+Do not represent the current HMAC manifest or uploaded package distributions as independently verified provenance. These capabilities are documented planning targets, not completed controls.
+
+## HMAC Trust Boundary
+
+The HMAC signature protects a manifest against modification only when the signing key remains confidential and the caller supplies genuine evidence. It does not prove that tests ran, that a build occurred in GitHub Actions, or that source is safe.
+
+The API's `tests_passed` field is caller-controlled. Production authorization, durable key management, rate limiting, and evidence-source authentication are not implemented.
+
+## Threat Model
+
+Threats addressed in the current code include weak or missing local signing keys and manifest or payload tampering. Known limitations include caller-controlled evidence, shared or predictable development keys, unauthenticated local HTTP proof creation, and no revocation or key rotation mechanism.
