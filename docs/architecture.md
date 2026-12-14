@@ -61,8 +61,9 @@ The GitHub Actions workflow:
 - Installs the locked uv environment.
 - Runs Ruff, mypy, pytest, Gitleaks, pip-audit, Bandit, and acceptance format checks.
 - Builds an sdist and wheel and uploads the distributions as ordinary workflow artifacts.
+- Builds and smoke-tests the Docker image on pull requests. A `v*` tag publishes a Linux/amd64 image to GHCR with version and commit-SHA tags.
 
-The workflow does not currently generate a verified build attestation or CycloneDX SBOM.
+The container workflow does not deploy to a runtime host or currently generate a verified build attestation or CycloneDX SBOM.
 
 ## Evidence lifecycle
 
